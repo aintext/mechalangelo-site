@@ -10,7 +10,7 @@
 <style>
 /* VOICE: un grande museo classico, quieto e raffinato; l'ironia mecha sta nelle opere, non nell'impaginazione.
    IDEA: una lunga parete di museo con le opere appese a quadreria, in cornici antiche.
-   PICTURE: si trascina e un visitatore di spalle cammina lungo la parete; clic su un quadro e lo si guarda con i suoi occhi.
+   PICTURE: una lunga parete di museo che scorre a destra e sinistra; clic su un quadro per vederlo da vicino.
    COLOUR and TYPE: avorio, gesso, travertino, oro brunito, inchiostro bruno; Cormorant Garamond + Jost.
    LAYOUT: corridoio a tutto schermo, poi l'indice delle sale, il progetto, contatti. */
 :root{color-scheme:light dark;
@@ -65,7 +65,6 @@ nav a:hover{color:var(--ink)}
 .af::before{content:"";position:absolute;inset:0;z-index:2;background:var(--orn,none);background-repeat:no-repeat;pointer-events:none}
 .af .cap{position:absolute;z-index:3;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font:600 12px/1.3 Cinzel,serif;letter-spacing:.06em;color:#4a3a28;background:#fbf8f2;padding:5px 10px;box-shadow:0 2px 6px rgba(60,40,20,.18);opacity:0;transition:opacity .25s;pointer-events:none}
 .af:hover .cap,.af:focus-visible .cap{opacity:1}
-.stage.looking .af .cap{opacity:0}
 .af:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
 .intro{position:absolute;text-align:center;color:#3a2e22}
 .intro img{display:block;width:100%;height:auto;opacity:.9}
@@ -74,17 +73,6 @@ nav a:hover{color:var(--ink)}
 .outro a{color:inherit}
 .arr{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(255,250,240,.75);color:#5d4214;font-size:18px;display:inline-grid;place-items:center;padding:0}
 .arr:hover:not(:disabled){background:var(--gold);color:#fff}
-/* primo piano: panchine e visitatore */
-.fg{position:absolute;inset:0;pointer-events:none}
-.bench{position:absolute;bottom:0;will-change:transform}
-.bench .top{position:absolute;left:0;right:0;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#5a3d2a 0,#4a3122 30%,#3a261a 62%,#2a1b12 100%);box-shadow:inset 0 2px 0 rgba(255,220,180,.18)}
-.bench .lg{position:absolute;bottom:0;background:linear-gradient(90deg,#2a1c13,#4a3324 50%,#2a1c13)}
-.bench::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-6px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,10,.4),transparent)}
-.vis{position:absolute;bottom:0;overflow:hidden;will-change:transform;transition:height .7s ease,bottom .7s ease}
-.vis img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
-.vis::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,20,10,.45),transparent)}
-.v3{position:absolute;inset:0;width:100%;height:100%;display:block}
-.vshadow{position:absolute;left:0;bottom:0;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,20,10,.42),transparent);will-change:transform}
 /* comandi */
 .nav{position:absolute;top:44%;z-index:3;width:54px;height:54px;font-size:20px;background:rgba(255,252,246,.86);box-shadow:0 6px 18px -8px rgba(60,40,20,.5)}
 .nav.prev{left:max(2vw,10px)}.nav.next{right:max(2vw,10px)}
@@ -99,12 +87,6 @@ nav a:hover{color:var(--ink)}
 .seat.on{opacity:1}
 .seat.instant,.seat.instant .seat-in{transition:none}
 .cam{position:absolute;inset:0;will-change:transform}
-.blink{position:fixed;inset:0;z-index:80;pointer-events:none}
-.blink::before,.blink::after{content:"";position:absolute;left:-5%;right:-5%;height:52%;background:#140e09;transform:scaleY(0);transition:transform .24s ease-in}
-.blink::before{top:0;transform-origin:50% 0;border-radius:0 0 50% 50%/0 0 18% 18%}
-.blink::after{bottom:0;transform-origin:50% 100%;border-radius:50% 50% 0 0/18% 18% 0 0}
-.blink.shut::before,.blink.shut::after{transform:scaleY(1)}
-.blink.opening::before,.blink.opening::after{transition:transform .42s cubic-bezier(.2,.7,.2,1)}
 .seat[hidden]{display:none}
 .seat .sdado{position:absolute;left:0;right:0;bottom:0;height:20vh;background:#f0ece5;border-top:10px solid #e4ded3;box-shadow:inset 0 10px 8px -6px rgba(80,60,30,.18)}
 .seat .sdado::before{content:"";position:absolute;inset:4vh 4vw 5vh;border:1px solid rgba(160,145,120,.35);box-shadow:inset 1px 1px 0 #fff}
@@ -180,7 +162,7 @@ dialog::backdrop{background:rgba(43,33,24,.72)}
 .dbar{display:flex;gap:10px;margin-top:24px}
 .x{position:absolute;top:10px;right:10px;z-index:2}
 @media(max-width:780px){.view{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.vis,.seat,.seat-in{transition:none}}
+@media(prefers-reduced-motion:reduce){.seat,.seat-in{transition:none}}
 </style>
 </head>
 <body>
@@ -197,13 +179,8 @@ dialog::backdrop{background:rgba(43,33,24,.72)}
     <div class="scroller" id="scroller" tabindex="0" aria-label="Parete della galleria: usa le frecce per spostarti">
       <div class="wall" id="wall"></div>
     </div>
-    <div class="fg" aria-hidden="true">
-      <div class="vshadow" id="vsh"></div>
-      <div class="vis" id="vis"><img src="img/visitatore.png" alt=""></div>
-      <canvas class="v3" id="v3"></canvas>
     </div>
-    </div>
-    <div class="whint" id="whint">Frecce o trascinamento per camminare · clicca un quadro per guardarlo</div>
+    <div class="whint" id="whint">Frecce o trascina per scorrere la parete · clicca un quadro per vederlo da vicino</div>
     <button class="arr nav prev" id="prev" aria-label="Sposta a sinistra">←</button>
     <button class="arr nav next" id="next" aria-label="Sposta a destra">→</button>
     <div class="track" aria-hidden="true"><i id="trk"></i></div>
@@ -254,7 +231,6 @@ dialog::backdrop{background:rgba(43,33,24,.72)}
     </div>
   </div>
 </dialog>
-<div class="blink" id="blink" aria-hidden="true"></div>
 <div class="seat" id="seat" hidden role="dialog" aria-modal="true" aria-label="Davanti al quadro">
   <div class="sdado"></div>
   <div class="seat-in"><span id="seatArt"></span>
@@ -314,7 +290,7 @@ document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click"
 // --- parete museale: ~30 m di parete con le opere appese "a quadreria" ---
 // Le misure della parete sono in cm e diventano px con il fattore s (dipende dallo schermo).
 const stage=document.getElementById("stage"),sc=document.getElementById("scroller"),wall=document.getElementById("wall"),
- floorEl=document.getElementById("floor"),fp=document.getElementById("floorPlane"),vis=document.getElementById("vis"),
+ floorEl=document.getElementById("floor"),fp=document.getElementById("floorPlane"),
  trk=document.getElementById("trk"),
  bPrev=document.getElementById("prev"),bNext=document.getElementById("next"),whint=document.getElementById("whint");
 const IDX=Object.fromEntries(W.map((w,i)=>[w.id,i]));
@@ -371,18 +347,19 @@ const ornOf=(fr,bw)=>{const f=FR[fr];if(!f.o)return"none";const u=f.u.replace(".
  return`url(${u}-t.webp) center top/auto ${B},url(${u}-b.webp) center bottom/auto ${B},url(${u}-l.webp) left center/${B} auto,url(${u}-r.webp) right center/${B} auto`};
 const fit=(e,img,fr,t,w,h)=>{const bw=bwOf(fr,t),o=2;e.style.setProperty("--bw",bw.toFixed(1)+"px");e.style.setProperty("--orn",ornOf(fr,bw));
  Object.assign(img.style,{left:t-o+"px",top:t-o+"px",width:w-2*t+2*o+"px",height:h-2*t+2*o+"px"})};
-let s=1,PH=0,FH=0,H=0,vw=0,mh=0,mw=0,manB=0,small=false;
+let s=1,PH=0,FH=0,H=0,vw=0,small=false;
 function layout(){
  const frac=sc.scrollWidth>sc.clientWidth?sc.scrollLeft/(sc.scrollWidth-sc.clientWidth):0;
  vw=stage.clientWidth;small=vw<700;build(small?36:320,small?36:210);intro.hidden=outro.hidden=small;
  const Hmax=Math.min(innerHeight*.8,780);
- s=Math.min(Hmax*.78/268,vw/(small?205:520));
- PH=268*s;FH=Math.max(70,PH*.26);H=PH+FH;
+ // inquadratura: solo la parete, da Y0 cm (sopra lo zoccolo) al soffitto, niente pavimento
+ const Y0=48;s=Math.min(Hmax/(268-Y0),vw/(small?165:600));
+ PH=(268-Y0)*s;FH=0;H=PH;floorEl.hidden=true;
  stage.style.height=H+"px";floorEl.style.height=FH+"px";
  floorEl.style.perspective=FH*2+"px";floorEl.style.perspectiveOrigin="50% 0";
  Object.assign(fp.style,{height:FH*2.05+"px",transform:"rotateX(60deg)",backgroundSize:`${56*s}px ${72.8*s}px`});
  wall.style.width=WW*s+"px";
- const y=cm=>PH-cm*s;
+ const y=cm=>PH-(cm-Y0)*s;
  plaster.style.height=PH+"px";
  Object.assign(dado.style,{top:y(88)+"px",height:88*s+"px",backgroundSize:`${150*s}px ${88*s}px`});
  Object.assign(rail.style,{top:y(93)+"px",height:5*s+"px"});
@@ -393,68 +370,40 @@ function layout(){
   Object.assign(glows[k].style,{left:(p.x-p.w*.5)*s+"px",width:p.w*2*s+"px",top:y(p.y+p.h*.55)+"px",height:p.h*1.7*s+"px"})});
  Object.assign(intro.style,{left:60*s+"px",top:y(196)+"px",width:200*s+"px",fontSize:Math.max(10,8*s)+"px"});
  Object.assign(outro.style,{left:(WW-END+40)*s+"px",top:y(176)+"px",width:150*s+"px",fontSize:Math.max(14,9*s)+"px"});
- // primo piano
- mh=H*(small?.44:.54);mw=mh*164/552;manB=H*.02;
- Object.assign(vis.style,{width:mw+"px",height:mh+"px",bottom:manB+"px"});
- if(X==null){X=TX=lim(vw/2/s)}
- vsh.style.width=mh*.36+"px";if(v3)v3.resize(vw,H);
+ if(X==null)X=TX=lim(0);else{X=lim(X);TX=lim(TX)}
  sc.scrollLeft=frac*(sc.scrollWidth-sc.clientWidth);
 }
-// visitatore: ha una posizione X sulla parete (cm) e la camera lo segue.
-// Ogni freccia = 2 passi (un ciclo completo di camminata); trascinando, va dove va il dito; da fermo si volta verso i quadri.
-const STEP2=164,VWALK=170,ACC=520;// cm, cm/s (velocità a cui i piedi non scivolano), cm/s²
-let X=null,TX=null,v=0,vmax=VWALK,inView=true,last=0,v3=null,arrive=null,turnErr=0,phase=0,bob=0;
-const vsh=document.getElementById("vsh"),cv3=document.getElementById("v3");
-const lim=x=>Math.max(55,Math.min(WW-55,x));
+// parete: la camera ha una posizione X sulla parete (cm, centro dello schermo) e scorre morbida verso TX.
+// Frecce = un tratto di parete; trascinando si "afferra" la parete; clic su un quadro = lo porta al centro e lo apre.
+let X=null,TX=null,inView=true,last=0,arrive=null,vel=0;
+const half=()=>vw/2/s,lim=x=>Math.max(half(),Math.min(WW-half(),x));
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,last?(now-last)/1000:0);last=now;if(!inView||X==null)return;
- const dist=TX-X,want=Math.sign(dist)*Math.min(vmax,Math.sqrt(2*ACC*.9*Math.abs(dist)));
- v+=Math.max(-ACC*dt,Math.min(ACC*dt,want-v));
- if(Math.abs(dist)<.6&&Math.abs(v)<10){v=0;X=TX}else X=lim(X+v*dt);
+ if(!dr&&Math.abs(vel)>2){TX=lim(TX+vel*dt);vel*=Math.exp(-dt*4)}else if(!dr)vel=0;
+ const d=TX-X;if(Math.abs(d)<.05)X=TX;else X+=d*(1-Math.exp(-dt/(dr?.06:.32)));
  const max=sc.scrollWidth-sc.clientWidth,sl=Math.max(0,Math.min(max,X*s-vw/2));sc.scrollLeft=sl;
  fp.style.backgroundPosition=`${-sl+vw*.6}px 0`;
- const sx=X*s-sl,yawT=Math.abs(v)>12?(v>0?Math.PI/2:-Math.PI/2):Math.PI;
- if(v3)turnErr=v3.update(sx,manB,mh,v/180,yawT,dt);
- else{turnErr=0;const sp=Math.abs(v);if(sp>5){phase+=sp*dt*.035;bob=Math.abs(Math.sin(phase*Math.PI))*mh*.012}else bob*=.8;
-  vis.style.transform=`translate3d(${sx-mw/2}px,${-bob}px,0)`}
- vsh.style.transform=`translate3d(${sx-mh*.18}px,${-manB+6}px,0)`;
  const tw=Math.min(100,vw/(WW*s)*100);trk.style.width=tw+"%";trk.style.left=(max>0?sl/max:0)*(100-tw)+"%";
- bPrev.disabled=TX<=56;bNext.disabled=TX>=WW-56;
- if(arrive&&v===0&&X===TX&&turnErr<.06){const f=arrive;arrive=null;f()}}
+ bPrev.disabled=TX<=half()+1;bNext.disabled=TX>=WW-half()-1;
+ if(arrive&&Math.abs(X-TX)<1){const f=arrive;arrive=null;f()}}
 new IntersectionObserver(es=>{inView=es[0].isIntersecting},{rootMargin:"100px"}).observe(stage);
 const touched=()=>{whint.style.opacity=0};
-const steps=d=>{if(busy)return;touched();vmax=VWALK;TX=lim(TX+d*STEP2)};
+const steps=d=>{if(busy)return;touched();vel=0;TX=lim(TX+d*half()*1.2)};
 bPrev.addEventListener("click",()=>steps(-1));bNext.addEventListener("click",()=>steps(1));
 sc.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();steps(1)}if(e.key==="ArrowLeft"){e.preventDefault();steps(-1)}});
-sc.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||busy)return;e.preventDefault();touched();vmax=VWALK*1.6;TX=lim(TX+e.deltaX/s)},{passive:false});
-// trascinamento (mouse e dito): il visitatore va dove va il dito
+sc.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||busy)return;e.preventDefault();touched();vel=0;TX=lim(TX+e.deltaX/s)},{passive:false});
+// trascinamento (mouse e dito): la parete segue il dito, e al rilascio prosegue un poco per inerzia
 let dr=null,moved=false;
-sc.addEventListener("pointerdown",e=>{if(busy||(e.pointerType==="mouse"&&e.button!==0))return;dr={x:e.clientX,tx:TX};moved=false});
+sc.addEventListener("pointerdown",e=>{if(busy||(e.pointerType==="mouse"&&e.button!==0))return;dr={x:e.clientX,tx:TX,lx:e.clientX,t:performance.now(),v:0};moved=false;vel=0});
 addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-dr.x;if(!moved&&Math.abs(dx)>6){moved=true;touched();sc.classList.add("drag");try{sc.setPointerCapture(e.pointerId)}catch(_){}}
- if(moved){vmax=VWALK*2.3;TX=lim(dr.tx+dx*1.4/s)}});
-addEventListener("pointerup",()=>{dr=null;sc.classList.remove("drag")});
+ if(moved){const n=performance.now(),dt=Math.max(.008,(n-dr.t)/1000);dr.v=-(e.clientX-dr.lx)/s/dt;dr.lx=e.clientX;dr.t=n;TX=lim(dr.tx-dx/s)}});
+addEventListener("pointerup",()=>{if(dr&&moved)vel=Math.max(-900,Math.min(900,dr.v));dr=null;sc.classList.remove("drag")});
 addEventListener("pointercancel",()=>{dr=null;sc.classList.remove("drag")});
 sc.addEventListener("dragstart",e=>e.preventDefault());
-// clic su un quadro: ci cammina davanti, si volta, la camera gli va alle spalle, battito di ciglia e vista dai suoi occhi
+// clic su un quadro: la parete lo porta al centro, poi si apre la vista ravvicinata
 sc.addEventListener("click",e=>{const b=e.target.closest(".af");if(!b)return;if(moved){moved=false;return}touched();lookAt(+b.dataset.w)});
-const cam=document.getElementById("cam"),blink=document.getElementById("blink");
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
-async function lookAt(i){if(busy)return;busy=true;
- const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,p=P.find(q=>q.i===i);
- stage.classList.add("looking");
- try{
- if(!calm){TX=lim(p.x+p.w/2);vmax=Math.min(560,Math.max(VWALK,Math.abs(TX-X)/1.4));
-  await Promise.race([new Promise(r=>arrive=r),wait(6000)]);arrive=null;
-  const sx=X*s-sc.scrollLeft,pc=PH-(p.y-p.h/2)*s,head=H-manB-mh,oy=(head+pc)/2+mh*.08;
-  cam.style.transformOrigin=`${sx}px ${oy}px`;cam.style.transition="transform 1.1s cubic-bezier(.45,0,.25,1)";cam.style.transform="scale(1.75)";
-  await wait(1000)}
- blink.classList.remove("opening");blink.classList.add("shut");await wait(260);
- seat.classList.add("instant");openSeat(i);seat.classList.add("on");
- cam.style.transition="none";cam.style.transform="";
- await wait(140);blink.classList.add("opening");blink.classList.remove("shut");
- await wait(450);seat.classList.remove("instant");blink.classList.remove("opening")
- }finally{busy=false;stage.classList.remove("looking")}}
-// modello 3D (se WebGL non c'è resta la figura fotografica)
-import("./js/visitatore3d.js").then(m=>m.createVisitor(cv3,"img/visitatore.json")).then(api=>{v3=api;v3.resize(vw,H);vis.hidden=true}).catch(e=>{console.warn("visitatore 3D non disponibile",e);cv3.hidden=true});
+async function lookAt(i){if(busy)return;busy=true;const p=P.find(q=>q.i===i);
+ try{vel=0;TX=lim(p.x+p.w/2);await Promise.race([new Promise(r=>arrive=r),wait(1800)]);arrive=null;openSeat(i)}finally{busy=false}}
 // vista in prima persona davanti al quadro, con due livelli di ingrandimento
 const seat=document.getElementById("seat"),seatArt=document.getElementById("seatArt");let sAt=0,seatT=0;
 function seatShow(i){sAt=(i+W.length)%W.length;const w=W[sAt],p=P.find(q=>q.i===sAt),a=arv(w.ar),nar=innerWidth<760;
