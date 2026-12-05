@@ -163,6 +163,8 @@ dialog::backdrop{background:rgba(43,33,24,.72)}
 .x{position:absolute;top:10px;right:10px;z-index:2}
 @media(max-width:780px){.view{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.seat,.seat-in{transition:none}}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
+.af img,.art img,.zw img,.tile img,dialog img{user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -276,7 +278,7 @@ const EDX={"jeegonda":"edizione materica di 5 esemplari","ultima-cena":"edizioni
 const HAS=new Set(["pieta","creazione","jeegonda","discobolo","viandante","perseo","nettuno","goldrake-vega","santagata","bacio","gladiatori","ercole","arcangeli","fuga","optimus","ultima-cena","venus","legacy","fab-four","dream","tank-man"]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // immagine in img/<id>.jpg; se manca resta la tela con il titolo
-const art=(w,yr)=>`<span class="ph" aria-hidden="true"><span><b>${esc(w.t)}</b>${yr?`<small>${w.y}</small>`:""}</span></span><img src="img/${w.id}.jpg" alt="${esc(w.t)} — ${esc(w.ref)}" loading="lazy" decoding="async" onerror="this.remove()">`;
+const art=(w,yr)=>`<span class="ph" aria-hidden="true"><span><b>${esc(w.t)}</b>${yr?`<small>${w.y}</small>`:""}</span></span><img src="img/web/${w.id}.webp" alt="${esc(w.t)} — ${esc(w.ref)}" loading="lazy" decoding="async" onerror="this.remove()">`;
 document.getElementById("nWorks").textContent=W.length;
 
 // --- indice delle opere ---
@@ -340,7 +342,7 @@ const outro=mk("outro",`<a href="#sale">Tutte le opere in elenco ↓</a>`);
 const fEls=P.map(p=>{const w=W[p.i],b=document.createElement("button");b.className="af";b.dataset.w=p.i;
  b.setAttribute("aria-label",w.t+": siediti a guardarla");
  b.style.setProperty("--fi",`url(${FR[p.fr].u})`);b.style.setProperty("--sl",FR[p.fr].S);
- b.innerHTML=`<img src="img/${w.id}.jpg" alt="" decoding="async" draggable="false"><span class="cap">${esc(w.t)}</span>`;wall.appendChild(b);return b});
+ b.innerHTML=`<img src="img/web/${w.id}.webp" alt="" decoding="async" draggable="false"><span class="cap">${esc(w.t)}</span>`;wall.appendChild(b);return b});
 // bordo del 9-slice in px (t = spessore della fascia in px) e ornamenti di centro lato
 const bwOf=(fr,t)=>t*FR[fr].S/FR[fr].T;
 const ornOf=(fr,bw)=>{const f=FR[fr];if(!f.o)return"none";const u=f.u.replace(".webp",""),B=bw.toFixed(1)+"px";
@@ -409,14 +411,14 @@ const seat=document.getElementById("seat"),seatArt=document.getElementById("seat
 function seatShow(i){sAt=(i+W.length)%W.length;const w=W[sAt],p=P.find(q=>q.i===sAt),a=arv(w.ar),nar=innerWidth<760;
  const ih=Math.min(innerHeight*(nar?.44:.56),innerWidth*(nar?.8:.56)/a),iw=ih*a,t=Math.max(12,ih*p.b/(p.h-2*p.b));
  const W2=iw+2*t,H2=ih+2*t;
- seatArt.innerHTML=`<span class="af" style="--fi:url(${FR[p.fr].u});--sl:${FR[p.fr].S};width:${W2}px;height:${H2}px"><span class="zw"><img src="img/${w.id}.jpg" alt="${esc(w.t)}" draggable="false"></span></span>`;
+ seatArt.innerHTML=`<span class="af" style="--fi:url(${FR[p.fr].u});--sl:${FR[p.fr].S};width:${W2}px;height:${H2}px"><span class="zw"><img src="img/web/${w.id}.webp" data-hi="img/${w.id}.jpg" alt="${esc(w.t)}" draggable="false"></span></span>`;
  const e=seatArt.firstChild;fit(e,e.firstChild,p.fr,t,W2,H2);zl=1;zx=zy=0;
  document.getElementById("sT").textContent=w.t;document.getElementById("sR").textContent=w.ref;
  document.getElementById("sY").textContent=w.r+" · "+w.y;zoom(1)}
 // ingrandimento: livelli fissi; a 2× si sposta l'immagine trascinandola, doppio clic per alternare
 const ZL=[1,2];let zl=1,zx=0,zy=0,zd=null;
 const zbox=()=>seatArt.querySelector(".zw");
-function zoom(z,cx,cy){const b=zbox();if(!b)return;zl=z;const r=b.getBoundingClientRect();
+function zoom(z,cx,cy){const b=zbox();if(!b)return;zl=z;const im=b.firstChild;if(z>1&&im.dataset.hi){im.src=im.dataset.hi;delete im.dataset.hi}const r=b.getBoundingClientRect();
  if(z===1){zx=zy=0}else if(cx!=null){zx=(r.width/2-(cx-r.left))*(z-1);zy=(r.height/2-(cy-r.top))*(z-1)}
  zclamp(r);b.classList.toggle("z",z>1);zpaint();
  document.getElementById("zIn").disabled=z>=ZL[ZL.length-1];document.getElementById("zOut").disabled=z<=1}
@@ -458,6 +460,8 @@ document.getElementById("dNext").addEventListener("click",()=>show(at+1));
 dlg.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(at+1);if(e.key==="ArrowLeft")show(at-1)});
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 }
+// protezione leggera delle immagini: niente menu del tasto destro né trascinamento sulle opere
+for(const ev of ["contextmenu","dragstart"])document.addEventListener(ev,e=>{if(e.target.tagName==="IMG"||e.target.closest(".af,.art,.zw,.tile,#seat,dialog"))e.preventDefault()});
 </script>
 </body>
 </html>
